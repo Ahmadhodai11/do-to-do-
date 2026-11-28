@@ -1,0 +1,499 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hudai Tasks</title>
+
+<style>
+:root {
+    --bg: #f3f5f9;
+    --card: #ffffff;
+    --text: #202938;
+    --muted: #788397;
+    --primary: #6658e8;
+    --border: #e7eaf0;
+    --input: #f5f6fa;
+}
+
+body.dark {
+    --bg: #111827;
+    --card: #1f2937;
+    --text: #f9fafb;
+    --muted: #a0aec0;
+    --primary: #9285ff;
+    --border: #374151;
+    --input: #293548;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Tahoma, Arial, sans-serif;
+    transition: .25s;
+}
+
+header {
+    padding: 22px 18px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.theme-btn {
+    border: 1px solid var(--border);
+    background: var(--input);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+    padding: 22px 15px;
+}
+
+.welcome {
+    margin-bottom: 22px;
+}
+
+.welcome h2 {
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.stat {
+    background: var(--card);
+    padding: 17px 8px;
+    border-radius: 15px;
+    text-align: center;
+    border: 1px solid var(--border);
+}
+
+.stat strong {
+    display: block;
+    font-size: 24px;
+    color: var(--primary);
+    margin-bottom: 7px;
+}
+
+.stat span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.panel {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    margin-bottom: 22px;
+}
+
+.panel h3 {
+    margin-top: 0;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--input);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+.add-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 11px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+.add-btn:active {
+    opacity: .8;
+}
+
+.filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+    overflow-x: auto;
+}
+
+.filter {
+    padding: 10px 15px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.filter.active {
+    background: var(--primary);
+    color: white;
+}
+
+.task {
+    background: var(--card);
+    padding: 17px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+}
+
+.task.done .task-title {
+    text-decoration: line-through;
+    opacity: .5;
+}
+
+.task-title {
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.task-info {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.actions button {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    background: var(--input);
+    color: var(--text);
+}
+
+.actions .delete {
+    color: #ef4444;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px 10px;
+    color: var(--muted);
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">✦ HUDai Tasks</div>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h2>مدیریت کارهای من 👋</h2>
+        <p id="today"></p>
+        <p>کارهایت را برنامه‌ریزی کن و هیچ کاری را فراموش نکن.</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <strong id="total">0</strong>
+            <span>همه کارها</span>
+        </div>
+        <div class="stat">
+            <strong id="pending">0</strong>
+            <span>باقی‌مانده</span>
+        </div>
+        <div class="stat">
+            <strong id="completed">0</strong>
+            <span>انجام‌شده</span>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>＋ افزودن کار جدید</h3>
+
+        <input id="taskTitle" type="text"
+               placeholder="عنوان کار را بنویس...">
+
+        <textarea id="taskDescription"
+                  placeholder="توضیحات (اختیاری)"></textarea>
+
+        <label>📅 تاریخ و ساعت یادآوری:</label>
+        <input id="taskDate" type="datetime-local">
+
+        <button class="add-btn" onclick="addTask()">
+            ذخیره کار
+        </button>
+    </div>
+
+    <h3>کارهای من</h3>
+
+    <div class="filters">
+        <button class="filter active" onclick="setFilter('all',this)">همه</button>
+        <button class="filter" onclick="setFilter('pending',this)">باقی‌مانده</button>
+        <button class="filter" onclick="setFilter('done',this)">انجام‌شده</button>
+    </div>
+
+    <div id="taskList"></div>
+
+</div>
+
+<footer>
+    HUDai Tasks • نسخه 1.0
+</footer>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("hudai_tasks") || "[]");
+let currentFilter = "all";
+
+function saveTasks() {
+    localStorage.setItem("hudai_tasks", JSON.stringify(tasks));
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+
+    const dark = document.body.classList.contains("dark");
+
+    localStorage.setItem("hudai_theme", dark ? "dark" : "light");
+    document.getElementById("themeBtn").innerText =
+        dark ? "☀️" : "🌙";
+}
+
+if (localStorage.getItem("hudai_theme") === "dark") {
+    document.body.classList.add("dark");
+    document.getElementById("themeBtn").innerText = "☀️";
+}
+
+function updateDate() {
+    document.getElementById("today").innerText =
+        new Date().toLocaleDateString("fa-IR", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+}
+
+function addTask() {
+    const title = document.getElementById("taskTitle").value.trim();
+    const description = document.getElementById("taskDescription").value.trim();
+    const date = document.getElementById("taskDate").value;
+
+    if (!title || !date) {
+        alert("لطفاً عنوان کار و تاریخ یادآوری را وارد کن.");
+        return;
+    }
+
+    const reminderTime = new Date(date).getTime();
+
+    if (reminderTime <= Date.now()) {
+        alert("لطفاً یک تاریخ و ساعت در آینده انتخاب کن.");
+        return;
+    }
+
+    const task = {
+        id: Date.now(),
+        title,
+        description,
+        date,
+        done: false,
+        notified: false
+    };
+
+    tasks.push(task);
+    saveTasks();
+    renderTasks();
+
+    document.getElementById("taskTitle").value = "";
+    document.getElementById("taskDescription").value = "";
+    document.getElementById("taskDate").value = "";
+}
+
+function completeTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+
+    task.done = !task.done;
+    saveTasks();
+    renderTasks();
+}
+
+function deleteTask(id) {
+    if (!confirm("این کار حذف شود؟")) return;
+
+    tasks = tasks.filter(t => t.id !== id);
+    saveTasks();
+    renderTasks();
+}
+
+function setFilter(filter, button) {
+    currentFilter = filter;
+
+    document.querySelectorAll(".filter").forEach(b =>
+        b.classList.remove("active")
+    );
+
+    button.classList.add("active");
+    renderTasks();
+}
+
+function renderTasks() {
+    const list = document.getElementById("taskList");
+
+    document.getElementById("total").innerText = tasks.length;
+    document.getElementById("pending").innerText =
+        tasks.filter(t => !t.done).length;
+    document.getElementById("completed").innerText =
+        tasks.filter(t => t.done).length;
+
+    let filtered = tasks.filter(t => {
+        if (currentFilter === "pending") return !t.done;
+        if (currentFilter === "done") return t.done;
+        return true;
+    });
+
+    filtered.sort((a,b) => new Date(a.date) - new Date(b.date));
+
+    if (filtered.length === 0) {
+        list.innerHTML = '<div class="empty">📋 هنوز کاری ثبت نشده است.</div>';
+        return;
+    }
+
+    list.innerHTML = filtered.map(task => `
+        <div class="task ${task.done ? "done" : ""}">
+            <div style="flex:1;min-width:0">
+                <div class="task-title">${escapeHTML(task.title)}</div>
+                <div class="task-info">
+                    ${escapeHTML(task.description || "بدون توضیحات")}<br>
+                    📅 ${new Date(task.date).toLocaleString("fa-IR")}
+                </div>
+            </div>
+
+            <div class="actions">
+                <button onclick="completeTask(${task.id})">
+                    ${task.done ? "↩️" : "✓"}
+                </button>
+                <button class="delete" onclick="deleteTask(${task.id})">
+                    🗑️
+                </button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+async function enableNotifications() {
+    if (!("Notification" in window)) return false;
+
+    if (Notification.permission === "granted") return true;
+
+    if (Notification.permission === "denied") return false;
+
+    return await Notification.requestPermission() === "granted";
+}
+
+async function checkReminders() {
+    if (!("Notification" in window)) return;
+
+    for (const task of tasks) {
+        if (!task.done && !task.notified &&
+            new Date(task.date).getTime() <= Date.now()) {
+
+            if (Notification.permission === "granted") {
+                new Notification("⏰ یادآوری HUDai Tasks", {
+                    body: task.title
+                });
+            }
+
+            task.notified = true;
+            saveTasks();
+        }
+    }
+}
+
+document.addEventListener("click", function(event) {
+    if (event.target.closest(".add-btn")) {
+        enableNotifications();
+    }
+});
+
+updateDate();
+renderTasks();
+checkReminders();
+
+setInterval(checkReminders, 15000);
+</script>
+
+</body>
+</html>
